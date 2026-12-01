@@ -1,0 +1,17 @@
+{
+  "model_name": "XGBoost (tuned) (retrained 20261201-142409-demo-normal)",
+  "features": [
+    "contract_two_year",
+    "contract_one_year",
+    "customer_satisfaction",
+    "num_service_calls",
+    "num_complaints",
+    "has_tech_support",
+    "late_payments",
+    "num_services",
+    "has_online_security"
+  ],
+  "threshold": 0.5817798376083374,
+  "source": "mlops/retrain.py, 1539 new rows",
+  "parent_version": "1"
+}

@@ -1,0 +1,16 @@
+{
+  "model_name": "XGBoost (tuned)",
+  "features": [
+    "contract_two_year",
+    "contract_one_year",
+    "customer_satisfaction",
+    "num_service_calls",
+    "num_complaints",
+    "has_tech_support",
+    "late_payments",
+    "num_services",
+    "has_online_security"
+  ],
+  "threshold": 0.5782387852668762,
+  "source": "phase3_outputs/final_model.pkl"
+}

@@ -1,0 +1,5 @@
+2026-12-01T14:22:59+00:00  model v1  ALERT  invalid_request_rate: 20 of 180 requests rejected (11.1%); most common fields: {'late_payments': 5, 'has_tech_support': 4, 'num_complaints': 4}
+2026-12-01T14:22:59+00:00  model v1  ALERT  data_drift: 3 of 8 inputs changed significantly (PSI > 0.2): contract, customer_satisfaction, num_complaints
+2026-12-01T14:22:59+00:00  model v1  ALERT  prediction_drift_psi: PSI of churn_probability = 0.863
+2026-12-01T14:22:59+00:00  model v1  ALERT  predicted_churn_rate: 61.1% of customers predicted to churn vs 23.7% in the reference
+2026-12-01T14:22:59+00:00  model v1  ALERT  roc_auc: ROC-AUC 0.492 vs reference 0.687 on 2181 customers with known outcome

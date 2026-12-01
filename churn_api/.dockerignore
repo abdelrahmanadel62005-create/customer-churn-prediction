@@ -1,0 +1,10 @@
+.venv/
+logs/
+__pycache__/
+*.pyc
+.pytest_cache/
+test_app.py
+export_model.py
+requirements-dev.txt
+run.ps1
+README.md

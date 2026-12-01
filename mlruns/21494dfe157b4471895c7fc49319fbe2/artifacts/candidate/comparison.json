@@ -1,0 +1,44 @@
+{
+  "decision": "keep production",
+  "reason": "recent ROC-AUC -0.0146 (need >= +0.01), validation ROC-AUC -0.0049 (may not drop more than 0.01)",
+  "rules": {
+    "min_new_rows": 500,
+    "min_gain_recent": 0.01,
+    "max_loss_validation": 0.01
+  },
+  "new_rows": 2207,
+  "new_rows_in_training": 1539,
+  "recent_holdout": 668,
+  "comparison": {
+    "production": {
+      "validation": {
+        "roc_auc": 0.6871,
+        "pr_auc": 0.2019,
+        "recall": 0.4573,
+        "f1": 0.2708
+      },
+      "recent": {
+        "roc_auc": 0.6744,
+        "pr_auc": 0.1764,
+        "recall": 0.4375,
+        "f1": 0.2534
+      },
+      "threshold": 0.5782
+    },
+    "candidate": {
+      "validation": {
+        "roc_auc": 0.6822,
+        "pr_auc": 0.1957,
+        "recall": 0.4427,
+        "f1": 0.2691
+      },
+      "recent": {
+        "roc_auc": 0.6598,
+        "pr_auc": 0.1776,
+        "recall": 0.3594,
+        "f1": 0.2222
+      },
+      "threshold": 0.5818
+    }
+  }
+}

@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Churn Prediction</title>
+<style>
+  :root {
+    --bg: #ffffff; --panel: #ffffff; --field: #ffffff; --text: #1b2430; --muted: #5f6b7a; --border: #dde2e8;
+    --accent: #2563eb; --accent-hover: #1d4ed8; --accent-text: #ffffff;
+    --bad: #b91c1c; --bad-bg: #fef2f2; --bad-line: #fca5a5;
+    --good: #15803d; --good-bg: #f0fdf4; --good-line: #86efac;
+    --warn-bg: #fffbeb; --warn-line: #fcd34d;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.55 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 16px 56px; }
+  h1 { font-size: 1.7rem; margin: 0 0 4px; letter-spacing: -.01em; }
+  .sub { color: var(--muted); margin: 0 0 8px; }
+  .status { font-size: .85rem; color: var(--muted); margin: 0 0 22px; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #c3cad3; margin-right: 6px; vertical-align: 1px; }
+  .dot.ok { background: var(--good); } .dot.down { background: var(--bad); }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  h2 { font-size: 1rem; margin: 0 0 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px 18px; }
+  label { display: block; font-weight: 600; font-size: .93rem; }
+  .hint { display: block; color: var(--muted); font-size: .8rem; font-weight: 400; }
+  input, select { width: 100%; margin-top: 4px; padding: 9px 10px; font: inherit; color: var(--text);
+                  background: var(--field); border: 1px solid var(--border); border-radius: 8px; }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+  .invalid { border-color: var(--bad); background: var(--bad-bg); }
+  .err { color: var(--bad); font-size: .82rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  button { font: inherit; border-radius: 8px; padding: 10px 16px; cursor: pointer; border: 1px solid var(--border);
+           background: #fff; color: var(--text); }
+  button:hover { background: #f6f8fa; }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 700; padding: 11px 28px; }
+  button.primary:hover { background: var(--accent-hover); }
+  button:disabled { opacity: .6; cursor: wait; }
+  #result { display: none; margin-top: 16px; }
+  #result.show { display: block; }
+  .verdict { font-size: 1.3rem; font-weight: 700; margin: 0 0 6px; }
+  .churn { background: var(--bad-bg); border-color: var(--bad-line); }
+  .churn .verdict { color: var(--bad); }
+  .stay { background: var(--good-bg); border-color: var(--good-line); }
+  .stay .verdict { color: var(--good); }
+  .errorbox { background: var(--warn-bg); border-color: var(--warn-line); }
+  .bar { position: relative; height: 12px; background: #e9edf2; border-radius: 6px; overflow: visible; margin: 12px 0 18px; }
+  .bar > .fill { height: 100%; width: 0; border-radius: 6px; transition: width .4s; }
+  .churn .fill { background: var(--bad); } .stay .fill { background: var(--good); }
+  .bar > .mark { position: absolute; top: -4px; width: 2px; height: 20px; background: var(--text); }
+  .bar > .mark span { position: absolute; top: 21px; left: 50%; transform: translateX(-50%); font-size: .72rem; color: var(--muted); white-space: nowrap; }
+  .small { color: var(--muted); font-size: .86rem; margin: 0; }
+  footer { color: var(--muted); font-size: .82rem; margin-top: 20px; }
+  footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Customer Churn Prediction</h1>
+  <p class="sub">Enter a customer's details and click <strong>Predict</strong> to see whether they are likely to leave.</p>
+  <p class="status"><span class="dot" id="dot"></span><span id="statusText">Checking the service…</span></p>
+
+  <form id="form" novalidate>
+    <div class="card">
+      <h2>Contract</h2>
+      <div class="grid" id="g1"></div>
+    </div>
+    <div class="card">
+      <h2>Satisfaction and support history</h2>
+      <div class="grid" id="g2"></div>
+    </div>
+    <div class="card">
+      <h2>Services</h2>
+      <div class="grid" id="g3"></div>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="primary" id="submitBtn">Predict</button>
+      <button type="button" id="exRisk">Example: unhappy customer</button>
+      <button type="button" id="exSafe">Example: happy customer</button>
+      <button type="button" id="clear">Clear</button>
+    </div>
+  </form>
+
+  <div class="card" id="result" aria-live="polite"></div>
+
+  <footer>For developers: the same prediction is available as an API, see <a href="/docs">/docs</a> (POST /predict).</footer>
+</main>
+
+<script>
+const FIELDS = {
+  contract:              ["Contract type", "", "g1", "contract"],
+  customer_satisfaction: ["Customer satisfaction", "1 (very unhappy) to 10 (very happy)", "g2", "num", 1, 10, "any"],
+  num_complaints:        ["Complaints", "Number of complaints, 0 or more", "g2", "num", 0, 1000, 1],
+  num_service_calls:     ["Customer service calls", "Number of calls, 0 or more", "g2", "num", 0, 1000, 1],
+  late_payments:         ["Late payments", "Number of late payments, 0 or more", "g2", "num", 0, 1000, 1],
+  num_services:          ["Number of services", "Services the customer subscribes to", "g3", "num", 0, 100, 1],
+  has_tech_support:      ["Tech support", "", "g3", "yesno"],
+  has_online_security:   ["Online security", "", "g3", "yesno"],
+};
+const EXAMPLES = {
+  risk: { contract: "month_to_month", customer_satisfaction: 2, num_complaints: 5, num_service_calls: 7,
+          late_payments: 4, num_services: 1, has_tech_support: 0, has_online_security: 0 },
+  safe: { contract: "two_year", customer_satisfaction: 9, num_complaints: 0, num_service_calls: 0,
+          late_payments: 0, num_services: 5, has_tech_support: 1, has_online_security: 1 },
+};
+let threshold = null;
+
+for (const [name, [label, hint, group, type, min, max, step]] of Object.entries(FIELDS)) {
+  const wrap = document.createElement("div");
+  let control;
+  if (type === "contract") {
+    control = `<select id="${name}" required>
+        <option value="">Select…</option>
+        <option value="month_to_month">Month-to-month</option>
+        <option value="one_year">One year</option>
+        <option value="two_year">Two years</option></select>`;
+  } else if (type === "yesno") {
+    control = `<select id="${name}" required>
+        <option value="">Select…</option><option value="1">Yes</option><option value="0">No</option></select>`;
+  } else {
+    control = `<input id="${name}" type="number" inputmode="decimal" min="${min}" max="${max}" step="${step}" required>`;
+  }
+  wrap.innerHTML = `<label for="${name}">${label}${hint ? `<span class="hint">${hint}</span>` : ""}</label>
+                    ${control}<div class="err" id="err_${name}"></div>`;
+  document.getElementById(group).appendChild(wrap);
+}
+
+const $ = (id) => document.getElementById(id);
+const resultBox = $("result");
+
+function clearErrors() {
+  for (const name in FIELDS) { $(name).classList.remove("invalid"); $("err_" + name).textContent = ""; }
+}
+function setError(name, msg) {
+  if (!FIELDS[name]) return;
+  $(name).classList.add("invalid");
+  $("err_" + name).textContent = msg;
+}
+function fill(values) {
+  clearErrors(); resultBox.className = "card";
+  for (const name in FIELDS) $(name).value = values ? values[name] : "";
+}
+
+function readForm() {
+  clearErrors();
+  const data = {}; let ok = true;
+  for (const [name, [, , , type, min, max, step]] of Object.entries(FIELDS)) {
+    const raw = $(name).value.trim();
+    if (raw === "") { setError(name, "This field is required."); ok = false; continue; }
+    if (type === "contract") { data[name] = raw; continue; }
+    const v = Number(raw);
+    if (!Number.isFinite(v)) { setError(name, "Must be a number."); ok = false; continue; }
+    if (type === "num") {
+      if (v < min) { setError(name, `Must be at least ${min}.`); ok = false; continue; }
+      if (v > max) { setError(name, `Must be at most ${max}.`); ok = false; continue; }
+      if (step === 1 && !Number.isInteger(v)) { setError(name, "Must be a whole number."); ok = false; continue; }
+    }
+    data[name] = v;
+  }
+  return ok ? data : null;
+}
+
+function showResult(r) {
+  const pct = Math.round(r.churn_probability * 1000) / 10;
+  const churn = r.prediction === 1;
+  const t = threshold !== null ? Math.round(threshold * 1000) / 10 : null;
+  resultBox.className = "card show " + (churn ? "churn" : "stay");
+  resultBox.innerHTML = `
+    <p class="verdict">${churn ? "Likely to churn" : "Likely to stay"}</p>
+    <div>Churn probability: <strong>${pct}%</strong></div>
+    <div class="bar"><div class="fill" style="width:${pct}%"></div>
+      ${t !== null ? `<div class="mark" style="left:${t}%"><span>threshold ${t}%</span></div>` : ""}</div>
+    <p class="small">${churn
+      ? "Consider contacting this customer or making them an offer to keep them."
+      : "No strong signs that this customer will leave."}
+      ${t !== null ? `A customer counts as likely to churn at ${t}% or above.` : ""}</p>`;
+  resultBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function showProblem(text) {
+  resultBox.className = "card show errorbox";
+  resultBox.innerHTML = `<p class="verdict" style="font-size:1.05rem">${text}</p>`;
+}
+
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const data = readForm();
+  if (!data) { showProblem("Some fields are missing or invalid. They are marked in red above."); return; }
+  const btn = $("submitBtn"); btn.disabled = true; btn.textContent = "Predicting…";
+  try {
+    const res = await fetch("/predict", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (res.ok) { showResult(body); return; }
+    if (res.status === 422 && Array.isArray(body.details)) {
+      body.details.forEach((d) => setError(d.field, d.message));
+      showProblem("Some fields are invalid. They are marked in red above.");
+    } else if (res.status === 503) {
+      showProblem("The model isn't loaded on the server. Check the files in churn_api/models and restart the service.");
+    } else {
+      showProblem(`The server returned an error (${res.status}). Please try again.`);
+    }
+  } catch {
+    showProblem("Can't reach the service. Make sure it is still running.");
+  } finally {
+    btn.disabled = false; btn.textContent = "Predict";
+  }
+});
+
+$("exRisk").onclick = () => fill(EXAMPLES.risk);
+$("exSafe").onclick = () => fill(EXAMPLES.safe);
+$("clear").onclick = () => fill(null);
+
+fetch("/health").then(async (r) => {
+  $("dot").className = "dot " + (r.ok ? "ok" : "down");
+  if (r.ok) {
+    const h = await r.json();
+    threshold = h.threshold;
+    $("statusText").textContent = `Service is running · model: ${h.model}`;
+  } else {
+    $("statusText").textContent = "Service is running, but the model isn't loaded";
+  }
+}).catch(() => { $("dot").className = "dot down"; $("statusText").textContent = "Can't reach the service"; });
+</script>
+</body>
+</html>

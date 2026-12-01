@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.zip
+
+phase2/data/
+
+churn_api/logs/
+mlops/reference/

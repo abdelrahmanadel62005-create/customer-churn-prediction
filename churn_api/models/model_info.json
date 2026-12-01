@@ -1,0 +1,27 @@
+{
+  "model_name": "XGBoost (tuned)",
+  "features": [
+    "contract_two_year",
+    "contract_one_year",
+    "customer_satisfaction",
+    "num_service_calls",
+    "num_complaints",
+    "has_tech_support",
+    "late_payments",
+    "num_services",
+    "has_online_security"
+  ],
+  "threshold": 0.5782387852668762,
+  "hyperparameters": {
+    "objective": "binary:logistic",
+    "eval_metric": "logloss",
+    "learning_rate": 0.05,
+    "max_depth": 3,
+    "n_estimators": 200,
+    "random_state": 42,
+    "scale_pos_weight": 9.077887674743375
+  },
+  "source": "phase3_outputs/final_model.pkl",
+  "registry_version": "1",
+  "registry_model": "churn-model"
+}

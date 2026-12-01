@@ -1,0 +1,22 @@
+artifact_path: file:///C:/Users/hp/Desktop/Customer_Churn_Final/mlruns/models/m-25d347741c1d435c9d1351c649c92487/artifacts
+flavors:
+  python_function:
+    data: model.ubj
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.xgboost
+    python_version: 3.14.7
+  xgboost:
+    code: null
+    data: model.ubj
+    model_class: xgboost.sklearn.XGBClassifier
+    model_format: ubj
+    xgb_version: 3.4.1
+mlflow_version: 3.18.0
+model_id: m-25d347741c1d435c9d1351c649c92487
+model_size_bytes: 234812
+model_uuid: m-25d347741c1d435c9d1351c649c92487
+prompts: null
+run_id: 32f12e6d54e24558bb52a22595f191d4
+utc_time_created: '2026-12-01 14:16:13.631630'
