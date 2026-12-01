@@ -39,6 +39,18 @@ Open http://127.0.0.1:8000, enter the customer's details and click **Predict**. 
 **Likely to stay**, with the churn probability. The API documentation is at http://127.0.0.1:8000/docs. The first run
 takes a few minutes to install the libraries.
 
+## Streamlit web app
+
+`web_app/streamlit_app.py` is a Streamlit version of the form. It uses the same model files as the API
+(`churn_api/models/`) and gives the same predictions. To run it locally, from the project folder:
+
+```powershell
+py -m pip install -r web_app/requirements.txt
+py -m streamlit run web_app/streamlit_app.py
+```
+
+To publish it, deploy `web_app/streamlit_app.py` from this repository on Streamlit Community Cloud.
+
 ## MLOps (Milestone 4)
 
 | Requirement | Where |
