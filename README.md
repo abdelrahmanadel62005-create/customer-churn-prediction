@@ -3,6 +3,8 @@
 Predicts whether a customer will leave (churn), and serves the model through an API with a web form, MLflow tracking,
 monitoring and a retraining process.
 
+**Live app:** https://elshafay-churn-prediction.streamlit.app
+
 ## Folder structure
 
 ```
